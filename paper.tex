@@ -1,0 +1,1495 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[hmargin=27mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,fontspec,unicode-math,microtype,needspace,etoolbox}
+\usepackage[hidelinks,unicode]{hyperref}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\hypersetup{pdftitle={Computing Turán densities under general uniformity conditions},pdfauthor={Zirun Nie},pdflang={en}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\widowpenalty=8000
+\clubpenalty=8000
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
+\pretocmd{\section}{\Needspace{11\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\G}{\mathcal G}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\score}{\operatorname{val}}
+\newcommand{\parn}{\operatorname{par}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\st}{\mathsf}
+\begin{document}
+\begin{center}
+{\fontsize{18bp}{22bp}\selectfont\bfseries
+Computing Turán densities under\\
+general uniformity conditions\par}
+\vspace{6pt}{\large Zirun Nie\par}
+{\small Qiuzhen College, Tsinghua University\par}
+\vspace{3pt}Version 1.0, 29 December 2026
+\end{center}
+
+\noindent\textbf{Abstract.}
+For every system of position restrictions in the sense of
+Reiher, Rödl and Schacht, the corresponding Turán density
+of a finite family of hypergraphs is computable. We reduce
+it to a minimum extension problem for one relation, with one
+position for each nonempty subset of the original positions.
+For minimum \(\ell\)-degree density, \(0\le\ell<k\), we give
+a direct finite maximization with certified error at most
+\(\eps\). Its tables have \((1/\eps)^{O_k(1)}\) entries,
+independently of the forbidden graphs. The method also treats
+the worst conditional mean of a payoff on an induced extension.
+The tables record successive separations of vertices with
+the same label. To derive the tables from exchangeable
+arrays, we merge two vertices at a time. A finite hierarchy
+of random variables preserves both the consistency of the
+rules under restriction and the lower bound at every root.
+
+\section{Minimum degrees and finite certificates}
+
+Let \(k\ge2\). For a \(k\)-uniform hypergraph \(G\) on \(n\)
+vertices, the degree of an \(\ell\)-set is the number of edges
+containing it. Write \(\delta_\ell(G)\) for the least such degree
+and set
+\[
+   \pi_\ell(\F)=\lim_{n\to\infty}
+     \max_{G\ \F\text{-free},\ |V(G)|=n}
+      \frac{\delta_\ell(G)}{\binom{n-\ell}{k-\ell}} .
+\]
+Here \(0\le\ell<k\) and each member of \(\F\) has an edge.
+Exclusion is as a subgraph. Ordinary density is the case
+\(\ell=0\), and codegree density the case \(\ell=k-1\).
+See Mubayi and Zhao~\cite{MZ} and Lo and Markström~\cite{LM}
+for the limits.
+
+\begin{theorem}\label{thm:degree}
+For every \(k\ge2\), every \(0\le\ell<k\) and every finite
+family \(\F\) of \(k\)-graphs as above there is a uniform
+algorithm computing rational numbers \(L_m\) with
+\[
+              L_m\le\pi_\ell(\F)\le L_m+2^{-m}
+                     \qquad (m\ge1).
+\]
+For fixed \(k,\ell,\F\), \(L_m\) is the largest output of a
+nondeterministic machine running in time \(2^{O_{k,\F}(m)}\)
+on input \(1^m\). The deterministic search takes at most
+\(2^{2^{O_{k,\F}(m)}}\) steps.
+\end{theorem}
+
+
+The same bounds hold for arbitrary joint restrictions on the
+positions in an edge. In the system of Reiher, Rödl and
+Schacht~\cite{RRS} let \(\mathcal S\subseteq 2^{[k]}\).
+Each \(S\in\mathcal S\) can prescribe an arbitrary relation
+on its positions. The lower density bound must hold on
+every intersection of the resulting tests, up to an additive
+error \(o(n^k)\) in the number of ordered edges. We give
+the full definition in Section~\ref{sec:general}.
+
+\begin{theorem}\label{thm:uniform}
+The conclusion of Theorem~\ref{thm:degree} holds with
+\(\pi_{\mathcal S}(\F)\) in place of \(\pi_\ell(\F)\)
+for every \(\mathcal S\subseteq2^{[k]}\).
+\end{theorem}
+
+For a single restriction on \(\ell\) positions one obtains
+minimum \(\ell\)-degree density~\cite[Section 2]{Spec}.
+For several overlapping restrictions we represent the
+nonempty subsets of \([k]\) by separate positions of an
+auxiliary relation. We prove that its minimum extension
+proportion, with precisely the tested subsets fixed, gives
+the desired value. In particular the algorithm works on
+each given input family. This complements the description
+of the spectra as the input ranges over arbitrary families
+in~\cite{Spec}.
+
+In particular, strict comparison with a given rational, in
+either direction, is computably enumerable. A test for equality
+is obtained with one universal quantifier over a decidable
+predicate. This distinction matters in light of exact comparison
+results. Li and Liu~\cite{LL} show, for all sufficiently large
+\(k\) and every \(1\le\ell<k\), that comparison with a suitable
+fixed rational threshold is undecidable for finite families.
+Their transfer in~\cite[Corollary 1.2]{TU} also relates the
+comparison of two finite families to that of two single graphs.
+The algorithms here may take arbitrarily large precision to
+separate unequal inputs.
+
+\subsection{The obstruction to sampling}
+
+For ordinary density one can sample a bounded number of
+vertices in a large construction and then blow up the sample.
+The cost of collisions is small. In the minimum degree problem
+one has to give a good degree to a root made up entirely of
+vertices in \emph{one} class. In an ordinary blowup even two
+such vertices have no common extension.
+
+Consider triples. There may be a bit for each pair, as in the
+construction taking the cyclic triples of a tournament.
+Retaining random bits between vertices in different classes
+accounts for some of the difficulty. We must also decide which
+triples to put on two vertices of class \(i\) and one of class
+\(j\). The choice has to work for every pair in \(i\).
+A finite pattern may use several of these pairs at once and
+also several pairs from \(j\). Maximizing the number of
+completions for each pair separately risks admitting the
+forbidden graph.
+
+Finite color rules also occur in the palette theorems for \((k-2)\)-uniform Turán density.
+See Lamaison~\cite{Lam} for triples and Lin, Sun, Wang and
+Zhou~\cite{LSWZ} for general \(k\). There the colors are
+on \((k-1)\)-sets and the objective measures the overall
+fraction of allowed color tuples. The minimum here includes
+roots of very low frequency. Even the way vertices separate
+within a label will enter the rule.
+
+Here is our solution in outline. Each vertex starts with one of
+\(N\) labels and follows a descending path in a binary tree.
+The first separation of two vertices of \(i\) supplies a place
+to record how their joint interactions with other classes were
+sampled. Only the separations seen by an edge enter its rule.
+This allows the trees to be arbitrarily deep while the rule
+is finite. A separate argument makes a minimum over
+\emph{all} roots possible. At a late separation the auxiliary
+colors used to test it are sampled on the many small classes
+present at that time. A concentration estimate summable over
+the separations controls the new error. Earlier errors stay
+bounded independently of how far the construction continues.
+
+The converse, deriving a table from a limit, is the main part
+of the proof. When two vertices merge, their old variables
+are taken very close together. A measurable function at a
+pair of close arguments need not be determined by their
+common limit. For example, the first binary digit at which
+two arguments differ can determine which bit of a third
+argument to read. Joint limits keep the missing information.
+The issue is to reuse the resulting random variables when a
+third vertex merges, including in rules on subsets which see
+only one of the two merges. Sections~\ref{sec:limit}
+and~\ref{sec:merge} give a general procedure for this step.
+
+\subsection{A local optimization problem}
+
+Fix \(t\ge k\). Let \(\Pp\) be a hereditary class of
+\(k\)-graphs, closed under isomorphism and restriction to
+induced subgraphs, with members of unbounded order.
+A test consists of a root size \(0\le l<t\) and a rational
+payoff \(f\), with values in \([0,1]\), on \(k\)-graphs on
+the labelled set \([t]=\{1,\ldots,t\}\). At each ordered
+\(l\)-tuple of distinct vertices of \(G\) use those vertices
+in the first \(l\) positions. Fill the remaining \(s=t-l\)
+positions uniformly without replacement from the other
+vertices. The value at the root is the mean of \(f\) on the
+induced labelled graph. For a list of \(p\ge1\) tests let
+\(v(G)\) be the least value over all tests and all their roots.
+Put
+\[
+             v_n=\max_{G\in\Pp,\ |V(G)|=n}v(G)
+                 \qquad(n\ge t).
+\]
+Tests of smaller order can ignore the extra arguments.
+For example one can impose lower and upper requirements on
+several induced extension frequencies by using a frequency
+and its complement, with rational affine adjustments.
+The indicator of an edge, with \(t=k\) and \(l=\ell\),
+gives the preceding degree problem.
+
+\begin{theorem}\label{thm:tables}
+Let \(b\ge\max(2^{16t},p)\) be an integer. There is a maximum
+\(D_b\) of finite tables, defined in Section~\ref{sec:tables},
+such that
+\begin{equation}\label{eq:main}
+          D_b-t/b\ \le\ \liminf_n v_n
+           \ \le\ \limsup_n v_n\ \le\ D_b+2^{10t}/b .
+\end{equation}
+In particular \(v_n\) converges. The number of entries in a
+table is \(b^{O_t(1)}\). The admissible tables depend only on
+\(\Pp,k,t,b\), and their scores are rational. For an explicit
+finite list of induced exclusions, testing a table for
+admissibility takes \(b^{O_{t,\Pp}(1)}\) steps.
+\end{theorem}
+
+For (noninduced) exclusion of a family \(\F\) the test just
+checks each \(F\in\F\) for containment, allowing extra edges
+on its vertices. To obtain Theorem~\ref{thm:degree}, take
+\(t=k,\ b=2^{m+16k}\) and \(L_m=\max(0,D_b-k/b)\).
+Guess the table, give output zero on failure and otherwise
+compute its lower bound. The two losses in \eqref{eq:main}
+sum to less than \(2^{-m}\). With these parameters an
+explicit binary fraction can also be returned, by rounding
+down to \(m+2\) places. The deterministic algorithm enumerates
+the tables. Neither algorithm has to find an exchangeable
+representation.
+
+\section{Tables on ordered forests}\label{sec:tables}
+
+Use \(N=b^6\) initial labels, in the order \(1,\ldots,N\).
+A finite history starts with some of these labels, each
+represented by one point. In each step one active point
+\(x\) splits into a left and a right child, consecutive in
+the order. They replace \(x\). The points at the end are
+the leaves. A history is thus a plane binary forest equipped
+with a total order of its splits respecting ancestry.
+The level in the individual tree will play no role.
+
+Use two kinds of colors from \([b]\).
+\begin{enumerate}
+\item For each set \(A\) of leaves with \(2\le |A|\le t\)
+choose \(\lambda_A\).
+\item Just before a split \(e\) of \(x\), for each set \(S\)
+of at most \(t\) active points containing \(x\), choose
+\(\chi_{e,S}\).
+\end{enumerate}
+There is no proper coloring requirement.
+
+To restrict to a set of leaves keep their ancestors. Suppress
+a split unless both children have a retained descendant.
+At a retained split the active points of the restriction are
+identified with those active points of the original history
+having retained descendants. Read the colors of their sets
+at this very step. Keep the indicated leaf colors. This
+operation is transitive. In particular, a split suppressed
+before a later one does not change where the colors for that
+later split are read.
+
+
+Here is a small example of restriction. Suppose the leaves
+in one label are \(u,v,w\). First \(u\) separates from
+\(\{v,w\}\), then \(v\) separates from \(w\).
+In a triple with another label \(z\), the pairs \(uv\)
+and \(uw\) use the first split, while \(vw\) uses the second.
+Thus the first two triples must use the same color at the
+first split for the set consisting of the splitting point
+and the active point of \(z\). The two leaf colors for
+\(\{v,z\}\) and \(\{w,z\}\) can still differ. A comparison
+of the three rules that resamples the first split for
+each of them need not preserve an exclusion on four vertices.
+
+A table \(T\) gives one bit for each such colored history on
+\(k\) leaves. On any finite history it defines a \(k\)-graph
+by reading the bit on the restriction to each \(k\)-set.
+It is admissible if every graph so produced belongs to \(\Pp\).
+We shall use the following elementary facts.
+\begin{enumerate}
+\item Admissibility for a list of forbidden induced graphs
+can be checked by trying every history on just the vertices
+of each forbidden graph and testing for an induced copy.
+This follows by restriction. The same argument works for
+ordinary subgraphs.
+\item A history with \(u\) leaves has at most \(u-1\) splits.
+Consequently at fixed \(u,t\) it has a bounded number of
+discrete choices apart from the labels and the color entries.
+There are at most \(N^u\) choices of labels per shape and
+at most \((u+1)2^u\) colors to give. The bounds on table size
+and checking time in Theorem~\ref{thm:tables} follow.
+\end{enumerate}
+For finite collections of inputs these checks use no limits.
+
+\subsection{The score}
+
+Take a test and a history \(R\) of its \(l\) root vertices
+with an assignment of the ordered positions, including all
+its colors. For \(l=0\) use the empty history. Draw \(s\)
+independent uniform initial labels. If they are not distinct
+and outside the labels of \(R\), score zero in this draw.
+Otherwise add them as singleton trees in the given order of
+the new positions. Retain the split order of \(R\) and choose
+all remaining colors independently and uniformly. The score
+\(D(T,f,R)\) is the expectation of \(f\) with this convention,
+using \(T\) to read all edges. Define
+\[
+          D(T)=\min_{f,R} D(T,f,R),\qquad
+          D_b=\max_{T\ {\rm admissible}}D(T).
+\]
+The existence of admissible tables will also follow from the
+proof. The score can be computed by enumeration. For later use
+we record, for our \(b\), the bound
+\begin{equation}\label{eq:rootcount}
+            \#\{(f,R)\}\ \le\ b^{2^{6t}}.
+\end{equation}
+Indeed there are at most \(t^{5t}\) choices for shapes,
+ordered positions and the order of the splits, then at most
+\(N^t\) choices for the labels, \(b^{(t+1)2^t}\) choices for
+the colors and \(p\le b\) tests. The shape bound follows
+also by choosing the initial number of points, specifying
+the point to split at each step and permuting the final
+points.
+
+\subsection{Simultaneous realization at all roots}
+\label{sec:down}
+
+\begin{proposition}\label{prop:down}
+For every admissible \(T\), \(\liminf_n v_n\ge D(T)-t/b\).
+\end{proposition}
+
+\begin{proof}
+Start all \(N\) trees, each of mass \(1/N\). Split one
+largest point at a time, breaking ties from the left, into
+two children of equal mass. Just before the \(e\)-th split
+there are \(M=N+e-1\) active points and their masses are at
+most \(2/M\), since the largest mass is at most twice the
+smallest. A random path consists of its initial label, chosen
+uniformly, and independent fair choices of children. Distinct
+sampled paths separate almost surely. The restriction to
+finitely many such paths is well defined, with only finitely
+many visible splits.
+
+We first fix colors \(\chi\) throughout this infinite
+construction. We want the score estimate to hold conditional
+on each choice of root paths and root leaf colors, when the
+\(s\) additional paths are sampled independently and the
+new leaf colors are uniform and independent. Continue to
+give zero on failure of the condition on their initial labels.
+The visible splits then come entirely from the root paths.
+
+Initially choose all the \(\chi\)'s independently and uniformly.
+For fixed root paths write \(e_1<\cdots<e_a\) for their visible
+splits. Fix all colors on the root as \emph{parameters},
+even the root colors \(\chi\). For \(0\le j\le a\) define \(B_j\)
+as the score with the following convention. At the first
+\(j\) visible splits, read the actual random colors for sets
+meeting a new path. At the remaining splits average over
+independent uniform colors at those places. Always average
+over new paths and over all missing \(\lambda\)'s. We have
+\(B_0=D(T,f,R)\). Each \(B_j\), with the parameters fixed,
+has conditional mean \(B_{j-1}\) over the colors at \(e_j\).
+The sets to be colored there are distinct for each successful
+draw of paths.
+
+Set \(e=e_j\). Condition on all earlier colors. At step \(e\)
+group the independent colors used in \(B_j\) by the first
+active point in their set whose initial label is outside the
+root labels. Only sets with such a point are used as random
+inputs. Altering a group changes \(B_j\) by at most \(2s/M\):
+one of the \(s\) paths must go through its indexing point.
+There are at most \(M\) groups. The bounded differences
+inequality gives
+\begin{equation}\label{eq:conditional}
+     \Prob(B_j<B_{j-1}-1/b)\le
+                      \exp\{-M/(2t^2 b^2)\}.
+\end{equation}
+
+It is important here to count the conditions at a step without
+a bound on the last split of the root. The abstract colored
+root history, \(j\) and the active locations of each root
+position just before \(e\) suffice. They determine all earlier
+locations by ancestry. At later visible splits only the
+abstract root history and independent colors enter the
+average. In particular the order of each new point relative
+to any root point is already fixed by its initial label.
+Thus at most
+\[
+                    t b^{2^{6t}} M^t
+\]
+conditions are needed at this step. The sum over all \(M\ge N\)
+of this bound times \eqref{eq:conditional} is less than one.
+Indeed, for \(M\ge b^6\) and \(b\ge2^{16t}\),
+\[
+       \log t+2^{6t}\log b+t\log M \le M/(4t^2 b^2),
+\]
+as is seen at the left endpoint and then by differentiation.
+The remaining geometric sum is at most
+\(8t^2b^2\exp\{-b^4/(4t^2)\}<1\).
+Fix colors avoiding all failures. We can now use the actual
+root colors among the parameters. Since \(a\le t-1\), the
+desired conditional expectation is at least \(D(T)-t/b\).
+Restoring the discarded draws can only increase it.
+
+Finally sample \(n\) paths independently and assign the leaf
+colors of all required subsets independently. The graph belongs
+to \(\Pp\) by admissibility. At a fixed ordered root condition on
+its paths and leaf colors. Payoffs on disjoint ordered
+extensions are then independent, identically distributed and
+bounded by one. Their average over \emph{all} ordered
+extensions has lower tail at distance \(u>0\) from its
+conditional mean bounded by
+\[
+                   \exp\{-2\lfloor(n-l)/s\rfloor u^2\}.
+\]
+Indeed use successive disjoint blocks of a random permutation
+of the other vertices. The full average is the conditional
+average over permutations. Jensen's inequality for the
+exponential transfers the usual Hoeffding bound for blocks.
+Take \(u=n^{-1/4}\) and sum over at most \(p n^t\) roots.
+\end{proof}
+
+\section{Joint limits and conditional means}\label{sec:limit}
+
+All random seeds below are independent and uniform on
+\([0,1]\) unless a dependence is specified. Equal names mean
+the same seed. A formula is a measurable finite-valued function
+of a finite list of seeds, with repeated arguments identified.
+A list of formulas is evaluated jointly, using this convention
+also across formulas. The output may be a labelled graph.
+
+We recall the representation of exchangeable arrays, then
+record precisely how we take a joint limit. The indices in that
+limit will be \emph{seed names}. For example the input attached
+to a vertex and the input attached to a pair of vertices are
+two separate indices. This is useful when the two inputs occur
+in some of the same formulas.
+
+\subsection{Exchangeable representations}
+
+An array on a countable set of indices is exchangeable if its
+law is invariant under finite permutations of the indices.
+It is dissociated if its restrictions to disjoint sets are
+independent. We use the Aldous--Hoover representation in the
+following form~\cite{Kal} (see also~\cite[Theorem 2.8]{CT}). For a
+dissociated exchangeable array of bounded arity with standard
+Borel values one can take independent uniforms \(W_I\) for
+nonempty finite sets of indices of size at most the arity.
+Each entry on an ordered tuple with set of indices \(S\)
+is a measurable function of the \(W_I,\ \varnothing\ne I\subseteq S\),
+with the arguments referred to the positions in the tuple.
+The same representation works jointly for finitely many
+arrays. Random orders on subsets, when used, can be generated
+by independent parts of the uniforms, using independent
+singleton marks to give a reference order. For general
+exchangeable laws there is also a global seed \(W_\varnothing\).
+One may combine coordinates of lower arity into an array of
+the maximum arity by using tuples with repeated indices, or
+work with several relations at once.
+
+For clarity, the global seed can be fixed when the marginal
+of interest is dissociated. For any cylinder event take copies
+on two disjoint sets. The variance, over the global seed, of
+its conditional probability is zero by independence. Apply
+this to a countable determining class. This argument also
+allows several dissociated marginals of a joint law to be
+retained at once.
+
+\begin{lemma}\label{lem:extend}
+Suppose some coordinates of a dissociated exchangeable array
+have already been represented using independent uniforms
+\(V_I\) on nonempty subsets as above. This representation may
+be retained in a representation of the whole array by adding
+independent uniforms on nonempty subsets. The assertion
+includes coordinates which are themselves independent uniform
+marks on the individual indices.
+\end{lemma}
+
+\begin{proof}
+Join the given seeds and the full array by conditional
+independence over the coordinates already represented.
+This law is exchangeable, by uniqueness of conditional laws
+up to null sets. Represent it using \(W_I\) and fix the global
+seed so as to retain both the original law of the full array
+and the independent law of the \(V_I\). The relations expressing
+the old coordinates as the specified functions of \(V\) also
+hold almost surely. Here and below several uniforms on the
+same set are treated as one, using the standard identification
+of atomless standard probability spaces.
+
+For each \(a\), the variable \(V_I\) on an \(a\)-set is
+independent of all \(W_J\) on its nonempty proper subsets
+\emph{jointly}. To see this, quantize \(V_I\) by any finite
+partition and write \(X_I\) for the result. Quantize the
+\(W_J\)'s on smaller sets by finite partitions, identical at
+each size, writing \(Y_{<I}\) for those inside \(I\).
+On \(n\) indices their total entropy is \(O(n^{a-1})\).
+By independence of the \(X_I\) and the chain rule,
+\[
+ \binom na H(X_I)
+       \le O(n^{a-1})+\binom na H(X_I\mid Y_{<I}).
+\]
+Exchangeability makes the conditional entropies equal.
+Let \(n\to\infty\) and refine the partitions. This proves
+the assertion, including the trivial case \(a=1\).
+
+Now take the specified independent \(V_I\)'s as inputs.
+In increasing order of size, sample \(W_I\) given \(V_I\)
+and the earlier \(W_J\)'s on proper subsets, using a new
+independent uniform on \(I\). In the joined representation
+the \(W_I\)'s at a fixed size are independent given the
+lower levels, and \(V_I\) is a function only of \(W_I\)
+and its lower levels. The preceding independence therefore
+gives exactly the required joint law by induction. The
+sampling kernels may use a reference order from the
+singleton uniforms already sampled, sorting the arguments
+before using the kernel. This gives functions consistent
+under relabelling. The original functions of \(V\) remain
+unchanged.
+\end{proof}
+
+\subsection{Limits on lists of inputs}
+
+\begin{lemma}\label{lem:limits}
+Let \(g_n\) range over a finite list of sequences of formulas
+of bounded arity. Take all their evaluations on ordered lists
+of distinct indices of a countable supply of seeds \(U_i\).
+Along a common subsequence the joint laws, including the
+\(U_i\)'s, converge on every finite list. The limit formulas
+may use
+\[
+             U_i\ (i\in I),\qquad
+             V_J\ (\varnothing\ne J\subseteq I)
+\]
+on an input list with set \(I\). The new \(V\)'s are independent
+uniforms, independent also of the old seeds.
+A previously represented sublist, along whose subsequence
+we work, may retain its representation, with a further
+independent collection for the additional formulas.
+
+If \(g_n\to g\) in probability on independent inputs, that
+limit formula can be kept as \(g\) of the original inputs.
+Finally, mark some input positions internal. Suppose a payoff
+on the output has conditional expectation at least \(d\)
+given the internal inputs, almost surely for each \(n\).
+The same holds for the limit given all seeds indexed entirely
+by internal inputs.
+\end{lemma}
+
+\begin{proof}
+Take a subsequence by compactness of the product of compact
+mark spaces and finite discrete output spaces. Overlaps of
+the lists are included in this joint convergence.
+Exchangeability and dissociation pass to the limit.
+Apply the representation and Lemma~\ref{lem:extend}, retaining
+the input marks and any earlier representation. Convergence
+in probability gives the asserted joint law with the
+original inputs, even for merely measurable \(g\).
+
+For the last assertion hold the internal indices fixed and
+make \(m\) copies of the other positions on disjoint new
+indices. Before passage to the limit the probability that
+the average payoff is less than \(d-u\) is at most
+\(\exp(-2mu^2)\) for payoffs in \([0,1]\). This bound passes
+to the limit for each fixed \(m\). In the representation of
+the limit these copies are independent and identically
+distributed conditional on all the internal seeds. The law
+of large numbers gives the claim. Other bounded payoffs
+follow by rescaling.
+\end{proof}
+
+This version is also used with inputs of several specified
+kinds. We simply list the arguments in the required order
+and apply the lemma with a single supply of seeds. A name
+appearing twice in a formula is first made a single argument.
+There are finitely many equality patterns for any bounded
+list. If two formulas share a set \(J\) of argument names,
+both read the same \(V_J\) from each collection they use.
+
+\subsection{A law at the extremal value}
+
+Put \(d=\limsup_n v_n\). Take a sequence realizing this
+limsup and the limit law on every finite sample of distinct
+vertices, passing to a subsequence. This law is exchangeable
+and dissociated. The latter follows by comparing disjoint
+samples to independent samples, for which the probability
+of any intersection tends to zero. It is supported on
+\(\Pp\) at each finite order.
+
+Use the representation to obtain a formula for each edge
+on the seeds of the nonempty subsets of its vertices.
+The induced graph on any \(t\) positions is a formula on
+the seeds of their nonempty subsets. At every test, the
+expectation of the payoff conditional on all seeds inside
+the root is at least \(d\) almost surely. Indeed take \(m\)
+disjoint extensions of one root. In the finite graphs this
+sampling differs by \(o(1)\), for fixed \(m\), from independent
+extensions conditional on the root. Use the proof of the
+last assertion of Lemma~\ref{lem:limits}. We keep both the
+edge formula and the induced graph formula. This lets us
+carry their agreement as a probability-one statement
+while using the conditional assertion for a whole payoff.
+
+\section{Merging two active points}\label{sec:merge}
+
+We prove a lemma for the exchangeable law just obtained.
+The numerical choice of \(N\) will only matter in
+Section~\ref{sec:sample}. In the lemma a random table uses
+a supply of independent seeds whose names refer to the
+initial labels. Each name has a nonempty support, the set
+of labels actually specified by the name. Thus all seeds
+used by a history on initial labels \(I\) have supports
+inside \(I\), and the same names are available when \(I\)
+is included in a larger ordered set. We refer to the use of
+a seed by its name as reading a variable.
+
+For a test history call the \(s\) extra positions external
+if they occupy singleton trees in distinct labels outside
+the root labels. A color entry touches the exterior if
+its set contains one of these points. We call the coloring
+separated for this test if every entry touching the exterior
+has a color different from all other entries. The entries
+wholly on the root may agree arbitrarily. This requirement
+on the exterior will cost only \(O_t(1/b)\) in the score.
+
+\begin{lemma}\label{lem:merge}
+For each finite ordered set of initial labels and every \(b\)
+there is a random table, given by formulas on the seeds
+described above, with the following properties.
+\begin{enumerate}
+\item Almost surely the table is admissible.
+\item For each separated test history with external positions,
+the conditional expected payoff is at least \(d\) almost
+surely given all variables with supports inside the root
+labels. Here the history, the assignment of the positions
+and every color are held fixed.
+\end{enumerate}
+\end{lemma}
+
+The first property must hold for histories much larger than
+\(t\). We use the same formulas on sets of at most \(t\)
+leaves in all such histories. The construction that ensures
+this consistency occupies the rest of this section.
+
+\subsection{The variables at a cut}
+
+Read a history backwards, merging the children of a split.
+At any cut, a formula on a selection of leaves has one active
+argument for each point with selected descendants. The
+formula knows the part of the restricted history already
+read, including its colors. Its \emph{depth} \(h\) is the
+number of visible splits read. For a selection of \(u\)
+leaves it has \(u-h\) active points. We use \(u=k,t\),
+keeping the graph on the selected leaves with its ordered
+positions in the case \(u=t\). The ordered positions can
+be assigned to the leaves in every way.
+
+The independent seeds at a cut are called the resident
+variables. A name consists of a nonempty set \(S\) of
+active points and a descriptor on this ordered set. Different
+descriptors on the same set give independent variables. To
+make the naming precise, a descriptor is a finite expression
+in which the only names of points are the positions in \(S\).
+Transport to another ordered set of the same size replaces
+those positions in order. We also speak of the name itself
+as an expression with the actual points inserted.
+In particular the support is part of the name. A variable
+with support \(S\) is one variable regardless of how many
+other active points the formula has.
+
+Resident variables have levels. A depth \(h\) formula uses
+levels from 0 to \(h\). At the leaves, on a set \(S\) of
+size at least two we use the level zero name
+\((S,\lambda_S)\), and on a singleton just its one level
+zero name. With any fixed coloring these give exactly the
+law of Section~\ref{sec:limit}. The descriptors for higher
+levels are specified below. They include one distinguished
+color of the split where the variable was first made
+resident. This color is retained when moving the name to
+a new cut.
+
+At one backwards step write the two children as \(x_0,x_1\)
+and their parent as \(x\). A formula seeing at most one
+child is to pass unchanged to the preceding cut, with
+its variables carried by the order-preserving replacement
+\(x_i\mapsto x\) if applicable. This is the \emph{invisible}
+case. For a formula seeing both children we make a new
+formula of depth \(h+1\). We require two properties of the
+operation.
+\begin{enumerate}
+\item On any finite collection of formulas at this step,
+any probability-one restriction on their joint discrete
+outputs still holds after the operation. The formulas can
+have different depths, and either case of visibility may
+occur in the same collection.
+\item In a separated test, when neither child is external,
+the lower bound on conditional expectation given the
+variables supported on the root passes to the new formula.
+\end{enumerate}
+
+The following fact about separated tests will be used
+throughout. At a cut, two different resident names in the
+same formula touching an external point cannot become the
+same by carrying sets with just one child to the parent.
+Here we include the unaffected names in the comparison.
+Indeed an original nonsingleton variable touching the
+exterior retains its leaf color. Each positive-level
+variable touching the exterior retains the distinguished
+color assigned at its creation, on its whole support at
+that step. The support is carried by bijections at each
+step of inheritance. It therefore still touches the exterior
+exactly when it did then. If the two names could coincide,
+their levels and distinguished colors agree. For positive
+levels this means birth at the same step on the very same
+set, by separation. For level zero it means the same original
+set, with singleton variables immediate. From the same
+support both names have followed identical transports,
+which preserve any distinction of descriptors. This proves
+the fact. In using it inductively the new variables below
+are always given the color of their entire support, even
+when this support was assembled from several old names.
+
+\subsection{One step with temporary variables}
+\label{sec:temporary}
+
+For \(u,r\in[0,1)\) put
+\[
+         C_n(u,r)=2^{-n}(\lfloor 2^n u\rfloor+r).
+\]
+For independent uniforms \(U,R\) this is uniform and within
+\(2^{-n}\) of \(U\). We ignore the null endpoint. Make the
+following substitutions simultaneously on the whole cut.
+\begin{enumerate}
+\item Names seeing neither child are unchanged.
+\item For a name \(a\) seeing exactly one child, let
+\(\bar a\) be its transported resident name at the parent
+cut. Use \(C_n(U_{\bar a},R_a)\).
+\item For a name \(a\) seeing both children, use \(R_a\).
+\end{enumerate}
+The \(R_a\)'s are fresh uniforms, one per distinct
+child-side name needing them. Their names distinguish
+the children. In all cases the substituted vector on any
+finite list of distinct original names has a law absolutely
+continuous with respect to independent uniforms. Indeed,
+conditional on the parent variables the new tails are
+independent with densities on intervals, while the unchanged
+variables are themselves distinct independent uniforms.
+Consequently null events of the original vector remain null.
+
+For an invisible merge, the effective input names after
+transport are distinct within the formula. Thus the output
+converges in probability to the original formula on the
+transported variables. To check this for measurable functions,
+approximate them in probability by functions of finitely
+many binary digits on product measure. Both input vectors
+have that product law and the indicated digits eventually
+agree.
+
+For the visible merges use Lemma~\ref{lem:limits} on the
+substituted formulas, keeping the invisible ones as just
+described. A list for the lemma contains the unchanged and
+transported variables actually used and the fresh \(R_a\)'s
+actually used. A new independent variable is indexed by a
+nonempty subset \(J\) of that list and by its collection in
+the lemma. In particular if two formulas use the same such
+\(J\), they share its variable in that collection.
+The probability-one restrictions pass to this limit, since
+they are on finitely many discrete outputs.
+
+Call the \(R_a\)'s and the additional variables temporary.
+Each has a support at the parent cut:
+\begin{itemize}
+\item for \(R_a\) take \(x\) and the parent images of the
+points named in \(a\),
+\item for a limit variable take \(x\) and the union of the
+supports of the names in \(J\).
+\end{itemize}
+In particular every temporary support contains \(x\).
+All of these names are local to the formula whenever used.
+The variables coming from the representation account for
+possible dependencies between any sublists of the input,
+including sublists that omit the tails.
+
+For a separated test in which the split is internal, classify
+an input as internal if its support is contained in the
+active root points. Distinct substituted variables touching
+the exterior are independent uniforms independent of all
+internal inputs, by the fact about transports above.
+The internal vector may have dependent entries, but has
+a density on its original coordinate space. The conditional
+bound therefore holds given all internal inputs after the
+substitution. The limit part of Lemma~\ref{lem:limits}
+preserves this bound: a subset \(J\) of arguments is
+entirely internal exactly when the support just assigned
+to its new variable is internal. This proves the desired
+assertion at this intermediate stage.
+
+\subsection{Placing the temporary variables at the parent}
+\label{sec:place}
+
+A fresh variable indexed by the actual split would let a rule
+distinguish two occurrences of the same restricted history
+in different parts of an ambient forest. A table must use the
+same bit on both. We therefore place all new variables on
+the parent cut in a way that uses only local data.
+
+We give temporary variables positive levels. The following
+allocation is used, with the simultaneous choice of limit
+representations justified in Section~\ref{sec:joint}.
+\begin{enumerate}
+\item \(R_a\) has level one greater than the level of \(a\).
+\item In the initial joint limit of Section~\ref{sec:temporary},
+take the representations in increasing input depth \(j\).
+A collection of extra uniforms first introduced at depth
+\(j\) has level \(j+1\). A deeper formula can use both
+the old and the new collections.
+\end{enumerate}
+Thus the temporary variables of a formula of input depth
+\(h\) have levels at most \(h+1\). It still has its resident
+inputs of levels at most \(h\).
+
+We specify an injective assignment \(A\mapsto a(A)\) of the
+temporary names at the step to resident names of the same
+support and level. Injections here concern just the temporary
+names of this step. Their images need not be disjoint from
+the inherited resident names. With \(S\) the support of \(A\)
+the descriptor is
+\begin{equation}\label{eq:name}
+  \big(\text{level},\,\chi_{e,S},\,
+           \text{position of }x\text{ in }S,\,
+           \text{description of }A\text{ on }S\big).
+\end{equation}
+For a tail \(R_a\) the description records the tail operation
+and \(a\), writing either or both child names as \(x_0,x_1\).
+For a limit variable record the operation, the collection
+and the set of its argument names, using the same convention
+recursively. Operations include their stage number within
+this merge. A resident name appearing in a description
+includes its descriptor and the positions of its support.
+The same convention applies to tails and limit variables
+made below. One may sort finite sets of expressions
+lexicographically after putting in the positions.
+These instructions recover \(A\) from \(a(A)\) at this
+step and require only the indicated split color in addition
+to data already present. No ambient step number is recorded.
+
+A double use of the same resident variable is the reason we
+need more than one level. Consider an input of depth one.
+One of its inherited variables could already be \(U_{a(A)}\)
+for a level one variable \(A\) created in the first limit.
+Yet that limit used \emph{independent} values for the two.
+A constraint known almost surely says nothing about the
+diagonal where they are equal. We will approach the diagonal
+and keep the resulting extra randomness at level two. This
+has to be done while the original depth zero formulas acquire
+exactly their previously specified depth one versions.
+
+Proceed by stages \(r=1,2,\ldots\). At stage \(r\) place
+all temporary variables of level \(r\). In place of each
+one use
+\begin{equation}\label{eq:place}
+                         C_n(U_{a(A)},R'_A)
+\end{equation}
+with new independent tails. All resident inputs remain
+unchanged, as do temporary inputs of other levels.
+This substitution again has an absolutely continuous law
+on every finite list of distinct input variables, by
+injectivity on the placed variables and the fresh tails.
+Take a new joint limit as in Lemma~\ref{lem:limits}.
+Expressions of input depth \(h<r-1\) are already finished.
+For \(h=r-1\) there is no inherited or previously placed
+resident variable of level \(r\). Hence in each of those
+formulas we may simply substitute \(U_{a(A)}\), by the
+binary approximation argument. In particular they are
+finished at this stage.
+
+For depths \(j\ge r\) the new tails \(R'_A\), if needed,
+are temporary variables of level \(r+1\), with the same
+support as \(A\). The additional collections for the new
+limit, introduced in increasing depth \(j\ge r\), receive
+level \(j+1\). Each new limit variable has support \(x\)
+together with the supports of its argument names, as before.
+Record \(r\) in the operation to distinguish different stages.
+No new temporary variable has level at most \(r\).
+For a depth \(h\) input the last possible stage is \(h+1\),
+at which plain substitution suffices.
+
+At each stage the statements about joint restrictions and
+conditional means continue to hold. For the former, use
+absolute continuity and joint convergence. For the latter,
+in a separated test a placed variable touching the exterior
+cannot have the name of an inherited one. Its distinguished
+color is from a new entry touching the exterior. It cannot
+coincide with one placed at the same stage by the injection
+in \eqref{eq:name}, or with one from a different stage by
+level. Consequently in \eqref{eq:place} all inputs touching
+the exterior still have joint product law, independently
+of the internal inputs. Only the latter can see a diagonal
+in the limit. Apply the last part of Lemma~\ref{lem:limits}
+as in the initial substitution. This also explains why
+requiring distinct colors \emph{within} the root would be
+too strong. Its colors are fixed when taking a minimum.
+
+
+For example, on leaves \(u,v,w\) in a single label, suppose
+\(v,w\) separate last. In the backwards reading, the seed
+of \(v\) becomes \(C_n(U_y,R_0)\) at their parent \(y\),
+and that of \(w\) becomes \(C_n(U_y,R_1)\). In the first
+limit a new variable may be indexed by the one-element
+list \(\{U_y\}\). After placement its name refers just to
+\(y\), its level and operation, and the split color on
+\(\{y\}\). At the next merge, of \(u,y\) into \(x\), this
+name is transported to \(x\). The very same kind of limit
+variable can now be made from \(\{U_x\}\) in the joint
+limit with the depth zero rules. If the two singleton
+split colors agree, it is to be placed on the transported
+name. In a depth zero rule ordinary substitution suffices.
+In the rule already carrying the first merge both values
+can be present. Stage one in \eqref{eq:place} keeps a new
+tail and permits a new joint limit for that rule. Stage two
+places the remaining variables without a further collision.
+The construction treats the two kinds of rules at the same
+step, even if one will only be used on a smaller selection
+of leaves.
+
+\subsection{Consistency of the choices}\label{sec:joint}
+
+Here are the induction and the order of choices in detail.
+They ensure that a formula used alone and the same formula
+used with deeper ones have identical realizations, including
+their dependence on all shared seeds.
+
+Start with the depth zero formulas. Suppose formulas through
+depth \(h\) have been constructed, together with the initial
+limit and the placement stages for all transitions from
+depths \(j<h\). To construct the transitions from depth \(h\)
+use the following procedure.
+\begin{enumerate}
+\item At the initial substitution, add all sequences from
+depth \(h\) to the earlier list. Use a subsequence of the
+one already chosen for that substitution. The joint limit
+extends the old joint law, including the arguments.
+By Lemma~\ref{lem:limits} retain the old representations
+and use a new collection of level \(h+1\) for the extension.
+The tails from the substitution itself have the levels
+specified above.
+\item In order \(r=1,\ldots,h\), do the same at placement
+stage \(r\), now using the sequences defined by the
+representations just chosen at the preceding stage.
+The sequences on old formulas are unchanged. Thus one
+can pass to a subsequence of the one used earlier at
+stage \(r\) and keep those representations. The additional
+collection has level \(h+1\). If the earlier stage needed
+only plain substitution, include that limiting formula,
+which is already prescribed as a function of its inputs.
+\item Stage \(h+1\) uses plain substitution. This gives
+the required depth \(h+1\) formulas for visible merges.
+\end{enumerate}
+For \(h=0\) the lists being extended are empty. The initial
+limit is followed by plain placement at level one. Each
+induction uses only earlier choices and finitely many
+applications of the limit lemma. One can use the same
+ordering of input slots whenever a formula is repeated,
+for example by the ordered points and their descriptors.
+
+To spell out the joint aspect, apply the limit lemma at
+each stage to the abstract lists of \emph{distinct} inputs.
+Its representations are on a countable supply of indices,
+so that a collection already in use supplies its variables
+also on any new sets of argument names of the appropriate
+sizes. The indices are instantiated by actual names only
+when reading a finite history. At an initial substitution,
+two inherited names may have the same parent image.
+At a placement, a proposed name may already be an input.
+The list on which we take the limit identifies these
+coincidences in the actual arguments of \(C_n\), retaining
+the distinct tails. Which names coincide is determined
+inside the restricted history by the naming rule. Across
+different lists any overlap is allowed by the limit lemma.
+In particular a formula of depth zero can share variables
+from its first joint limit with a depth two formula at
+the same merge. Treating the two limits separately with
+new independent representations would lose this property.
+
+For fixed \(b,t\) all these lists are finite up to ordered
+relabelling. At most \(t\) points occur in a formula, with
+at most \(t-1\) visible steps. A substitution introduces
+at most one tail per affected argument. Each limit adds
+at most one variable per nonempty subset of the input
+list per collection. Taking the union over the finitely
+many colors, orders and earlier histories gives the next
+finite list. No bound on the order of a forbidden graph
+enters this construction. In particular the large internal
+lists will never have to be enumerated when testing a table.
+
+\begin{proof}[Proof of Lemma~\ref{lem:merge}]
+Use the resulting formulas at the initial labels, with
+independent resident variables there, to produce all the
+table entries. Fix a finite colored history of arbitrary
+order. At its leaves consider all edge formulas and all
+induced \(t\)-vertex formulas. Initially the graph belongs
+to \(\Pp\) almost surely and the latter formulas agree
+with their edges. Now merge points in reverse chronological
+order. At any one step all visible formulas, of whatever
+depth, and the invisible ones are covered by the joint
+construction. The two probability-one statements therefore
+persist. At the initial labels these are exactly the
+outputs on the restrictions of the given history: invisible
+steps just carried names by order-preserving maps, and every
+visible step used the colors on precisely its retained
+sets. There are only countably many finite histories and
+colorings. Almost surely all the assertions hold together,
+which proves admissibility and the required agreement.
+
+For the second assertion apply the conditional statement
+to the \(t\)-vertex payoff, starting at the leaves. All
+its visible merges are internal. At the end the resulting
+graph is almost surely the one read from the edge table by
+the first assertion. Variables supported inside the root
+but not used by a formula are independent of its inputs
+and can be included in the conditioning.
+\end{proof}
+
+\section{Sampling a finite table}\label{sec:sample}
+
+\begin{proposition}\label{prop:sample}
+For the class and tests of Theorem~\ref{thm:tables},
+\(D_b\ge d-2^{10t}/b\).
+\end{proposition}
+\begin{proof}
+Use the random table of Lemma~\ref{lem:merge} on \(N=b^6\)
+initial labels. Fix \(f,R\) in the score calculation and
+condition on all seeds supported inside its initial labels.
+Write \(q\le l\) for their number, counting labels. On a
+fixed ordered list of \(s\) distinct labels outside these
+\(q\), average the payoff over the missing colors.
+There are at most
+\[
+                       L=(t+1)2^t
+\]
+entries in all. For each pair of entries with at least one
+missing, the probability that they have the same color is
+\(1/b\). It follows from the conditional conclusion of the
+lemma and the nonnegativity of the payoff that the conditional
+expectation of this average is at least \(d-L^2/b\).
+This holds almost surely for every list.
+
+Disjoint lists of new labels use disjoint sets of seeds
+apart from the conditioned ones. To see this directly, a
+shared name must have its entire support in the intersection
+of the two sets of labels, which contains only root labels.
+Use the random permutation argument from
+Proposition~\ref{prop:down} on the \(N-q\) available
+labels. It applies also to independent variables with
+different means satisfying the same lower bound.
+The probability that the average over distinct lists falls
+below \(d-(L^2+1)/b\) is at most
+\[
+                     \exp\{-2\lfloor(N-q)/s\rfloor/b^2\}.
+\]
+The missing probability in the actual score from a collision
+of labels is at most \(t^2/N\).
+By \eqref{eq:rootcount} a union bound is less than one,
+since \(\lfloor(N-q)/s\rfloor\ge N/(2t)\).
+Thus some admissible table gives
+\[
+             D(T)\ge d-\frac{L^2+1}b-\frac{t^2}N
+                    \ge d-2^{10t}/b.
+\]
+\end{proof}
+
+Propositions~\ref{prop:down} and~\ref{prop:sample} give
+Theorem~\ref{thm:tables}. The cost of collisions in the
+last proof was charged only on draws of new labels or new
+colors. This is why the estimate is uniform in the
+forbidden family and does not depend on the probability
+that a particular root pattern occurs.
+
+
+\section{Uniformity conditions as rooted problems}
+\label{sec:general}
+
+For \(k\ge2\) let \(\mathcal S\) be any family of subsets of
+\([k]\). Choose an arbitrary relation \(Q_S\subseteq V^S\)
+for each \(S\in\mathcal S\). Write \(K(Q)\) for the ordered
+tuples \(v\) of distinct vertices with \(v|_S\in Q_S\)
+for all these \(S\). For a \(k\)-graph \(G\) on \(n\) vertices
+the density test is
+\begin{equation}\label{eq:rrs}
+       \sum_{v\in K(Q)} \big(\one_G(v)-d\big)\ge-\eta n^k
+                         \qquad\text{for every }Q ,
+\end{equation}
+where \(\one_G(v)\) is the edge indicator. In the notation
+of Reiher, Rödl and Schacht~\cite[Definitions 2.1 and 2.2]{RRS},
+\(\pi_{\mathcal S}(\F)\) is the supremum of \(d\in[0,1]\)
+for which, for every \(\eta>0\), there are arbitrarily large
+\(\F\)-free graphs satisfying \eqref{eq:rrs}. We use ordinary
+subgraph exclusion. The empty family of exclusions gives
+one. If \([k]\in\mathcal S\) and \(\F\) is nonempty, the
+answer is zero. Indeed one may select all nonedges, and a
+graph missing \(o(n^k)\) edges contains each fixed graph
+for large \(n\) by sampling. Assume henceforth that
+\([k]\notin\mathcal S\).
+
+The spectrum as \(\F\) varies is studied by Li and
+Liu~\cite{Spec}. Their Proposition 2.3 gives the infimum
+over finite subfamilies, by removal. We give a finite
+approximation with an error bound for each individual
+input. It will follow from an equality with a minimum
+extension problem on a larger set of positions.
+
+\subsection{The auxiliary relation}
+
+We first note that Theorem~\ref{thm:tables} applies unchanged
+to a relation on ordered tuples of distinct vertices, with
+no permutation invariance required. At each set of the
+given arity return the vector of its bits in all orders.
+In the table the plane order provides the reference order.
+Restrictions preserve it. In the limit the vector is read in
+that same order, using the exchangeable array on ordered
+tuples. Every simultaneous statement in the proof, including
+agreement with the induced structure on \(t\) positions, is
+a statement about finite-valued outputs. The concentration
+arguments apply to the payoff in the given positions.
+From now on a hereditary class of such relations is permitted.
+
+Let
+\[
+       \mathcal A=2^{[k]}\setminus\{\varnothing\},
+       \qquad a=2^k-1,\qquad
+       \mathcal C=\{I\in\mathcal A:I\subseteq S
+                              \text{ for some }S\in\mathcal S\}.
+\]
+Order the \(a\) positions with the members of \(\mathcal C\)
+first, in any fixed order. A relation \(R\) has one bit
+on each injective assignment of its \(a\) positions to
+its underlying set. Require invariance under the action
+of permutations of \([k]\) on \(\mathcal A\).
+
+Think of each nonempty subset of up to \(k\) original
+vertices as one new vertex. For a forbidden \(F\), give
+distinct elements \(z_B\) of the domain of \(R\) to
+all the nonempty \(B\subseteq V(F)\) of size at most \(k\).
+Forbid the simultaneous requirements
+\begin{equation}\label{eq:expanded}
+      R\big((z_{\{v_i:i\in I\}})_{I\in\mathcal A}\big)=1
+                 \qquad\text{for each edge }
+                          \{v_1,\ldots,v_k\}\text{ of }F .
+\end{equation}
+The order on each edge is immaterial by invariance.
+Call the resulting hereditary class \(\widehat{\Pp}\).
+It has arbitrarily large members, including zero relations.
+For finite \(\F\) there is a finite check, on each expanded
+vertex set and on \(a\) points for invariance.
+
+\begin{theorem}\label{thm:reduction}
+The value \(\pi_{\mathcal S}(\F)\) equals the limiting
+maximum in \(\widehat{\Pp}\) of the minimum extension
+proportion for the first \(|\mathcal C|\) positions of \(R\).
+The assertion holds also for infinite \(\F\).
+\end{theorem}
+
+For example, \(k=3,\ \mathcal S=\{\{1,2\},\{2,3\}\}\) gives
+seven positions, of which the three singletons and the
+two specified pairs are fixed in the minimum. The positions
+for \(\{1,3\}\) and \(\{1,2,3\}\) are averaged. The extra
+singleton positions allow the input density to depend on
+vertex data even if some of the tests are on pairs.
+
+\subsection{Selection in a limit}
+
+We include the limit argument because the required conditioning
+has to respect \emph{which} faces can be tested. See also
+Elek and Szegedy~\cite{ES} on hypergraph limits and
+Towsner~\cite{Tow} on the corresponding sub-\(\sigma\)-fields.
+
+\begin{lemma}\label{lem:selection}
+Suppose a sequence of graphs with orders tending to infinity
+satisfies \eqref{eq:rrs} at \(d\) with \(\eta\to0\).
+After passing to a subsequence its sampled limit has an edge
+function \(W((U_I)_{I\in\mathcal A})\) with independent
+uniform seeds, invariant almost surely under permutations
+of positions, such that
+\begin{equation}\label{eq:observe}
+          \E[W\mid (U_I)_{I\in\mathcal C}]\ \ge\ d
+                                \quad\text{almost surely}.
+\end{equation}
+The same seeds on shared subsets are used in all edge
+evaluations.
+\end{lemma}
+
+\begin{proof}
+We construct a countable list of zero-one observations on
+each size of ordered tuple, starting with the edge indicator.
+They are sequences of functions on the finite graphs. Include
+all argument permutations, and work downwards in size.
+For each size \(j\ge2\), each cylinder indicator \(f_n\)
+of the observations already present at that size, and every
+\(\delta=1/m,\ m\ge1\), make the following addition.
+Use the uniform product measure on the \(j\) sampled vertices,
+allowing repetitions with arbitrary values there.
+There are partitions generated by a bounded number of
+zero-one functions on nonempty proper subsets of the
+\(j\) positions such that, writing \(h_n\) for the conditional
+expectation of \(f_n\) on the partition,
+\begin{equation}\label{eq:energy}
+  \left|\E\left[(f_n-h_n)
+        \prod_{\varnothing\ne A\subsetneq[j]} g_A(v|_A)\right]\right|
+                                                \le\delta
+\end{equation}
+for all zero-one \(g_A\). Indeed start with the trivial
+partition. Whenever the inequality fails, adjoin the
+witnessing functions. The squared \(L^2\) norm of the
+conditional expectation increases by more than \(\delta^2\)
+by orthogonality and Cauchy--Schwarz. Pad lists by zeros to
+a common bound for this \(j,m\). Add these functions at
+their respective lower sizes. There are only countably many
+additions, and no subsequent step adds functions of a size
+already treated.
+
+Pass to a subsequence on which every finite joint distribution
+on a finite sample converges, and the values of the \(h_n\)'s
+on their finitely many cells converge, setting values on
+empty cells to zero. The limit has marks \(Z_I\) on nonempty
+sets \(I\) of at most \(k\) sample indices, containing all
+the observations in every order. They are random elements
+of standard Borel spaces. The singleton marks are independent
+and identically distributed. For \(j\ge2\), conditional on
+all marks of sizes less than \(j\), the \(j\)-marks are
+independent and the law at \(I\) depends only on the marks
+on its own proper subsets.
+
+To verify the last assertion, take a cylinder indicator \(f\)
+of \(Z_I\) and a product \(g\) of cylinder indicators on
+other sets of size at most \(j\). In the finite graphs
+condition on the vertices outside \(I\). Every factor of
+\(g\) then uses a proper subset of \(I\), or is constant.
+Combine factors using the same positions. Equation
+\eqref{eq:energy} and passage to the limit give
+\[
+                   |\E[(f-h_\delta)g]|\le\delta ,
+\]
+where \(h_\delta\) is measurable on the proper-subset marks
+of \(I\). The error from repeated sampled vertices tends
+to zero. A weak \(L^2\) subsequential limit as \(\delta\to0\)
+is still measurable there and has the same integrals as
+\(f\) against all these products. The monotone class theorem
+identifies it as the conditional expectation given all
+other marks of size at most \(j\). Applying this one set
+at a time gives the assertion.
+
+Generate the marks by increasing size using a uniform
+\(U_I\) at each nonempty set. For the argument order one
+can use an independent part of each singleton seed to sort
+the vertices. Conditional kernels can be taken equivariant
+by relabelling and averaging over the finite group of
+permutations, since the joint law is exchangeable.
+Thus changing the sorting order leaves the conditional
+\emph{law} in the original positions unchanged.
+The edge bit so generated is invariant almost surely,
+and one may choose it invariant everywhere by modifying
+a null set. For any downward closed collection of nonempty
+sets, the marks on it are generated without consulting any
+other seeds. Conditional on its seeds the rest have a law
+depending only on its marks. This follows by applying the
+same kernels on the remaining sets in increasing size.
+
+Finally a cylinder prescribing observations on sets in
+\(\mathcal C\) is a product of face tests: assign each
+condition to a containing \(S\in\mathcal S\).
+Therefore \eqref{eq:rrs} implies \(\E[W\mid (Z_I)_{I\in\mathcal C}]
+\ge d\), first by integration against cylinder indicators
+and then by approximation. The preceding downward closure
+property proves \eqref{eq:observe}.
+\end{proof}
+
+\subsection{The two directions of the reduction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reduction}]
+First take an \(\F\)-free sequence as in
+Lemma~\ref{lem:selection}. Give each of \(M\) new vertices
+an independent uniform mark and use \(W\) on injective
+assignments of the \(a\) positions. This yields a relation
+in \(\widehat{\Pp}\) almost surely. In fact, on a given
+assignment in \eqref{eq:expanded}, the graph read on
+\(V(F)\) has exactly the sampled limit law, which avoids
+\(F\). There are finitely many assignments to consider at
+a fixed \(M\), up to isomorphism. Given the marks of any
+root of size \(|\mathcal C|\), the expectation over a fresh
+extension is at least \(d\) almost surely. The disjoint
+block argument of Proposition~\ref{prop:down} with \(a\)
+in place of \(t\) gives minimum extension proportion at
+least \(d-o(1)\) with probability tending to one.
+
+Conversely let \(D\) be the limiting maximum of that
+minimum extension proportion. For each \(n\) take a relation
+in the class on \(M\ge n^{3k}\) points with minimum
+proportion at least \(D-o(1)\). Give every nonempty subset
+\(B\subseteq[n]\) of size at most \(k\) an independent
+uniform element \(Z_B\) of the domain. With probability
+\(1-o(1)\) these are all distinct. In that event define the
+edges by the bit in \eqref{eq:expanded}. Invariance makes
+the graph well defined, and it is \(\F\)-free.
+
+We prove the simultaneous inequality for the selectors.
+On an independent vector \((z_I)_{I\in\mathcal A}\) of
+uniform domain elements, extend the relation by zero on
+noninjective inputs. Let \(P\) be its conditional mean given
+the \(\mathcal C\) coordinates. For distinct fixed values
+there we have
+\[
+                     P\ge D-o(1)-a^2/M
+\]
+by the degree bound. Reveal the remaining coordinates in
+some fixed order. Write the bit as \(P\) plus the successive
+conditional expectation differences \(g_A\), one for each
+\(A\in\mathcal A\setminus\mathcal C\). The bounded function
+\(g_A\) has mean zero in \(z_A\) with the other variables
+held fixed.
+
+For such an \(A\) evaluate \(g_A\) at the sampled marks
+of each ordered tuple \(v\) of distinct original vertices,
+and call this \(h(v)\). Put \(h=0\) on repetitions.
+Write \(\E_v\) for the uniform mean on \([n]^k\).
+Since no \(S\in\mathcal S\) contains \(A\), successive
+applications of Cauchy--Schwarz give
+\begin{equation}\label{eq:cube}
+  \left|\E_v h(v)\prod_{S\in\mathcal S}\one_{Q_S}(v|_S)
+        \right|^{2^{|A|}}
+     \le \E_{v^0,v^1}\prod_{\omega\in\{0,1\}^{A}}h(v^\omega).
+\end{equation}
+On the right take two independent choices at each position
+of \(A\), a single choice elsewhere, and use the copy
+specified by \(\omega\) on \(A\). For the inequality assign
+each selector to a position of \(A\) that it misses. At
+that position square after averaging in the position,
+using Cauchy--Schwarz in the other variables to remove the
+assigned factors of absolute value at most one. This
+duplicates that position. Continue through \(A\), removing
+all copies of the corresponding factors.
+
+The right side is nonnegative and does not involve the
+selectors. Its expectation over the marks is \(O_k(1/n)\).
+Indeed if the \(k+|A|\) sampled vertices are all distinct,
+the mark on the \(A\)-set of one corner appears in no
+other factor. Integration in that mark gives zero. The
+remaining draws have probability \(O_k(1/n)\). Markov's
+inequality, for the finitely many \(A\), gives \(o(1)\)
+on the left before taking the power, uniformly for all
+choices of selectors with probability \(1-o(1)\).
+Intersect this event with injectivity of the marks and add
+back \(P\) on the distinct tuples. This proves
+\eqref{eq:rrs} at \(D\) with error tending to zero.
+\end{proof}
+
+Taking \(t=a,\ l=|\mathcal C|\) and the bit of \(R\) as
+payoff now gives the algorithm in Theorem~\ref{thm:uniform}
+by Theorem~\ref{thm:tables}. For a fixed \(k\) the
+blowup in arity is constant. The direct degree tables in
+Theorem~\ref{thm:degree} use only \(k\) positions.
+
+\section{Consequences for finite and infinite exclusions}
+
+\begin{corollary}\label{cor:finite}
+If \(\Pp\) is defined by any list of induced exclusions,
+the limiting value for the tests is the infimum of the
+values for finite sublists. For error at most
+\((2^{10t}+t)/b\) a sublist of size at most the number
+of tables suffices.
+\end{corollary}
+\begin{proof}
+For each inadmissible table retain one exclusion witnessing
+this. The finite list so obtained has exactly the same
+admissible tables at parameter \(b\). Apply
+\eqref{eq:main} to both lists and use monotonicity.
+\end{proof}
+
+The orders of the retained graphs can be arbitrarily large.
+For examples where the infimum is not attained see Lin
+and Zhou~\cite{LZ}.
+
+\begin{corollary}\label{cor:arithmetic}
+For finite forbidden families, the comparisons of two
+minimum degree Turán densities by \(<,>,\ne\) are computably
+enumerable and those by \(\le,\ge,=\) are co-computably
+enumerable. Rationality and algebraicity each have a
+definition with an existential block of integer quantifiers
+followed by a universal block and a decidable predicate.
+The same assertions hold for all the position systems of
+Theorem~\ref{thm:uniform} and for the limiting payoffs with
+finitely many induced exclusions and unbounded order.
+\end{corollary}
+\begin{proof}
+Enumerate precisions and detect disjoint certified intervals.
+For rationality ask whether one rational belongs to every interval.
+For algebraicity, quantify over a nonzero integer polynomial
+which has a real zero in every interval. The interval test is
+decidable by real root isolation, and the intervals shrink
+to the value. Conversely, a polynomial vanishing at the
+value passes every test.
+\end{proof}
+
+In particular the undecidable test for exceeding a fixed threshold in
+Li and Liu~\cite[Theorem 1.2]{LL} is computably enumerable.
+
+\makeatletter
+\patchcmd{\section}{\Needspace{11\baselineskip}}{\Needspace{8\baselineskip}}{}{}
+\makeatother
+\section*{Acknowledgment}
+I asked for research on problems with substantial earlier
+work and for stronger results when a method reached beyond
+its initial application. The question here arose in seeking
+a converse to constructions prescribing individual densities.
+Astra, an AI assistant from OpenAI, developed the table construction,
+the joint limit argument and the reduction for general position
+tests, checked the proofs and wrote the manuscript.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{6bp}
+\raggedright
+\bibitem{CT}
+H. Crane and H. Towsner, Relatively exchangeable structures,
+\arxiv{1509.06733}.
+
+\bibitem{ES}
+G. Elek and B. Szegedy, Limits of hypergraphs, removal and
+regularity lemmas. A non-standard approach,
+\arxiv{0705.2179}.
+
+\bibitem{Kal}
+O. Kallenberg, On the representation theorem for exchangeable
+arrays, \emph{J. Multivariate Anal.} \textbf{30} (1989), 137--154,
+\href{https://www.sciencedirect.com/science/article/pii/0047259X89900924}{article}.
+
+\bibitem{Lam}
+A. Lamaison, Palettes determine uniform Turán density,
+\arxiv{2408.09643}.
+
+\bibitem{LL}
+H. Li and X. Liu,
+Transcendence and undecidability for \(\ell\)-degree Turán densities,
+\href{https://github.com/xliu2022/xliu2022.github.io/blob/7fc3167288f33c784c549d5692d72160ad8cb27f/Unpolished_Manuscripts/Transcendence\%20and\%20undecidability\%20for\%20ell-degree\%20Turan\%20densities.pdf}{manuscript of 4 August 2026}.
+
+\bibitem{Spec}
+H. Li and X. Liu, On possible Turán densities under general
+uniformity conditions, \arxiv{2610.07049v3}.
+
+\bibitem{TU}
+H. Li and X. Liu, Turing universality, computability,
+and incompleteness in hypergraph Turán theory,
+\arxiv{2609.04295v3}.
+
+\bibitem{LSWZ}
+H. Lin, G. Sun, G. Wang, and W. Zhou, Uniform Turán densities
+of \(k\)-uniform hypergraphs, \arxiv{2605.15105v1}.
+
+\bibitem{LZ}
+H. Lin and W. Zhou, The \(\ell\)-degree Turán densities
+of hypergraphs: infinite families and their finite subfamilies,
+\arxiv{2610.17558}.
+
+\bibitem{LM}
+A. Lo and K. Markström, \(\ell\)-degree Turán density,
+\emph{SIAM J. Discrete Math.} \textbf{28} (2014), 1214--1225,
+\arxiv{1210.5726}.
+
+\bibitem{MZ}
+D. Mubayi and Y. Zhao, Co-degree density of hypergraphs,
+\emph{J. Combin. Theory Ser. A} \textbf{114} (2007), 1118--1132,
+\href{https://doi.org/10.1016/j.jcta.2006.11.006}{doi:10.1016/j.jcta.2006.11.006}.
+
+\bibitem{RRS}
+C. Reiher, V. Rödl, and M. Schacht, On a generalisation
+of Mantel's theorem to uniformly dense hypergraphs,
+\emph{Int. Math. Res. Not.} (2018), 4899--4941,
+\arxiv{1607.07068}.
+
+\bibitem{Tow}
+H. Towsner, \(\sigma\)-algebras for quasirandom hypergraphs,
+\emph{Random Structures Algorithms} \textbf{50} (2017),
+114--139, \arxiv{1312.4882}.
+
+\end{thebibliography}
+\end{document}
