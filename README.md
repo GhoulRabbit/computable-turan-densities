@@ -1,5 +1,11 @@
 # Computing Turán densities under general uniformity conditions
 
+> [!IMPORTANT]
+> **This preprint has been superseded by [A computational characterization of Turán densities of finite families](https://ghoulrabbit.github.io/finite-turan-spectrum/), version 2.0.**
+> [Read the consolidated PDF](https://ghoulrabbit.github.io/finite-turan-spectrum/paper.pdf) · [Cite version 2.0](https://github.com/GhoulRabbit/finite-turan-spectrum/tree/v2.0) · [Archived edition](https://github.com/GhoulRabbit/computable-turan-densities/tree/v1.0)
+>
+> The original paper, source, citation and version history remain available here.
+
 Zirun Nie · Qiuzhen College, Tsinghua University · Version 1.0, 29 December 2026
 
 [Paper](https://ghoulrabbit.github.io/computable-turan-densities/paper.pdf) · [Repository PDF](paper.pdf) · [Source](paper.tex) · [Paper page](https://ghoulrabbit.github.io/computable-turan-densities/) · [Version 1.0](https://github.com/GhoulRabbit/computable-turan-densities/tree/v1.0)
